@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Belén · Nuestro primer mes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== VARIABLES ===== */
+    :root {
+      --lila-claro: #c084fc;
+      --lila-medio: #a855f7;
+      --lila-oscuro: #7c3aed;
+      --morado-fondo: #1a0a1a;
+      --morado-tarjeta: #2a1025;
+      --texto-claro: #f5e6fa;
+      --texto-suave: #d8b4fe;
+      --texto-destacado: #f0abfc;
+      --sombra: 0 8px 20px rgba(126, 34, 206, 0.2);
+      --borde: 1px solid var(--lila-oscuro);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a0a1a 0%, #1f0a18 50%, #0d0a1a 100%);
+      min-height: 100vh;
+      font-family: 'Lato', sans-serif;
+      color: var(--texto-claro);
+      padding: 0 1rem 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ===== PANTALLA DE BLOQUEO ===== */
+    #lockScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(26, 10, 26, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      backdrop-filter: blur(10px);
+      padding: 1rem;
+    }
+
+    #lockScreen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #f3e8ff;
+      margin-bottom: 0.5rem;
+    }
+
+    #lockScreen p {
+      color: #d8b4fe;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    #lockScreen input {
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      border: 1px solid var(--lila-medio);
+      background: var(--morado-tarjeta);
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      width: 200px;
+      max-width: 80%;
+    }
+
+    #lockScreen input:focus {
+      border-color: var(--lila-claro);
+      box-shadow: 0 0 15px rgba(192, 132, 252, 0.3);
+    }
+
+    #lockScreen .error {
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    #lockScreen .error.show {
+      display: block;
+    }
+
+    #lockScreen button {
+      margin-top: 1rem;
+      background: linear-gradient(135deg, var(--lila-oscuro), var(--lila-claro));
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    #lockScreen button:hover {
+      transform: scale(1.04);
+    }
+
+    /* ===== CONTENIDO PRINCIPAL (oculto hasta desbloquear) ===== */
+    #mainContent {
+      display: none;
+    }
+
+    /* ===== PARTÍCULAS ===== */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .flower-particle {
+      position: absolute;
+      font-size: 14px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===== ESQUINAS ===== */
+    .sunflower-corner {
+      position: fixed;
+      font-size: 45px;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .corner1 { top: 10px; left: 10px; transform: rotate(-15deg); }
+    .corner2 { top: 10px; right: 10px; transform: rotate(15deg); }
+    .corner3 { bottom: 10px; left: 10px; transform: rotate(15deg); }
+    .corner4 { bottom: 10px; right: 10px; transform: rotate(-15deg); }
+
+    /* ===== HERO ===== */
+    .hero {
+      text-align: center;
+      padding: 2.5rem 0 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--lila-oscuro), var(--lila-claro));
+      color: #fae8ff;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 0.4rem 1.8rem;
+      border-radius: 30px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 20px rgba(192, 132, 252, 0.25);
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 8vw, 3.6rem);
+      color: #f3e8ff;
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero h1 em {
+      color: var(--lila-claro);
+      font-style: italic;
+    }
+
+    .hero .sub {
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+      letter-spacing: 2px;
+      margin-top: 0.3rem;
+    }
+
+    /* ===== DEDICATORIA ===== */
+    .dedication {
+      background: linear-gradient(145deg, rgba(126, 34, 206, 0.2), rgba(192, 132, 252, 0.08));
+      border: 1px solid var(--lila-medio);
+      border-radius: 50px;
+      padding: 1rem 2rem;
+      margin: 1.5rem 0 2rem;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .dedication p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: #e9d5ff;
+      letter-spacing: 0.5px;
+    }
+
+    .dedication .name {
+      color: var(--texto-destacado);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    /* ===== DIVISORES ===== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 2rem 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--lila-medio), transparent);
+    }
+    .divider span {
+      color: var(--lila-claro);
+      font-size: 1.2rem;
+      letter-spacing: 4px;
+    }
+
+    /* ===== TARJETAS ===== */
+    .card {
+      background: linear-gradient(160deg, #2a1025, #1f0a1a);
+      border: var(--borde);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: #e9d5ff;
+      line-height: 1.9;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      min-height: 120px;
+    }
+
+    /* ===== BOTÓN DE AUDIO ===== */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--lila-oscuro), var(--lila-claro));
+      color: #fff;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 60px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(192, 132, 252, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin: 1rem auto 0;
+    }
+
+    .audio-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 30px rgba(192, 132, 252, 0.6);
+    }
+
+    .audio-btn.playing {
+      background: linear-gradient(135deg, #e91e63, #f06292);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(233, 30, 99, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(233, 30, 99, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(233, 30, 99, 0); }
+    }
+
+    /* ===== CONTADORES ===== */
+    .counters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+
+    .counter-card {
+      background: var(--morado-tarjeta);
+      border: var(--borde);
+      border-radius: 16px;
+      padding: 1rem 0.5rem;
+      text-align: center;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+    }
+    .counter-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .counter-card .number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--lila-claro);
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .counter-card .label {
+      font-size: 0.7rem;
+      color: var(--texto-suave);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .counter-card .sub-label {
+      font-size: 0.65rem;
+      color: #a87bc7;
+      margin-top: 2px;
+    }
+
+    .counter-card.highlight {
+      grid-column: span 2;
+      border-color: #f0abfc;
+    }
+    .counter-card.highlight .number {
+      color: #f0abfc;
+    }
+    .counter-card.highlight .label {
+      color: #f0abfc;
+    }
+
+    /* ===== LISTA DE RAZONES ===== */
+    .reasons-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: #f3e8ff;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .reasons-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .reasons-list li {
+      background: var(--morado-tarjeta);
+      border-left: 4px solid var(--lila-claro);
+      border-radius: 0 12px 12px 0;
+      padding: 0.85rem 1.2rem;
+      font-size: 0.95rem;
+      color: #e9d5ff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--sombra);
+      transition: background 0.2s;
+    }
+    .reasons-list li:hover {
+      background: #341a2e;
+    }
+    .reasons-list li .icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== PROMESA ===== */
+    .promise-card {
+      background: linear-gradient(135deg, #3a1a30, #2a1025);
+      border: 1px solid var(--lila-medio);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--sombra);
+    }
+
+    .promise-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: #f3e8ff;
+      margin-bottom: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    .promise-card p {
+      font-size: 1rem;
+      color: var(--texto-suave);
+      line-height: 1.8;
+    }
+
+    /* ===== SECCIÓN FOTOS (estilo unificado) ===== */
+    .photo-section {
+      background: linear-gradient(160deg, #2a1025, #1f0a1a);
+      border: var(--borde);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: var(--sombra);
+    }
+
+    .photo-section h4 {
+      font-family: 'Playfair Display', serif;
+      color: #e9d5ff;
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    .photo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 0.5rem 0;
+    }
+
+    .photo-grid img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 2px solid var(--lila-oscuro);
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+    }
+
+    .photo-grid img:hover {
+      transform: scale(1.05);
+    }
+
+    .photo-placeholder {
+      color: #a87bc7;
+      font-size: 0.9rem;
+      font-style: italic;
+      padding: 0.5rem;
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    /* ===== CORAZÓN ===== */
+    .big-heart {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .big-heart .heart {
+      font-size: 3.8rem;
+      animation: heartbeat 1.4s ease-in-out infinite;
+      display: inline-block;
+      color: var(--lila-claro);
+      filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.3));
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.2); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.15); }
+      70% { transform: scale(1); }
+    }
+
+    .big-heart p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--lila-claro);
+      margin-top: 0.3rem;
+      font-style: italic;
+    }
+
+    /* ===== FIRMA ===== */
+    .signature {
+      text-align: center;
+      margin-top: 2rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--texto-suave);
+      font-size: 0.95rem;
+    }
+
+    .signature strong {
+      color: var(--texto-destacado);
+      font-size: 1.2rem;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .sunflower-line {
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 8px;
+      margin: 1.5rem 0 0.5rem;
+      color: #fbbf24;
+      opacity: 0.35;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 500px) {
+      .counters-grid {
+        gap: 8px;
+      }
+      .counter-card .number {
+        font-size: 1.6rem;
+      }
+      .card {
+        padding: 1.5rem;
+      }
+      .dedication {
+        padding: 0.8rem 1.2rem;
+      }
+      .hero {
+        padding-top: 1.5rem;
+      }
+      .audio-btn {
+        font-size: 0.9rem;
+        padding: 0.7rem 1.5rem;
+      }
+      .photo-grid img {
+        width: 90px;
+        height: 90px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .counters-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .counter-card.highlight {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE BLOQUEO -->
+  <div id="lockScreen">
+    <h2>🔒</h2>
+    <p>Ingresa la fecha de nuestro aniversario<br><span style="font-size: 0.8rem; color: #a87bc7;">(día mes año, sin espacios)</span></p>
+    <input type="text" id="passInput" placeholder="Ej: 000000000" />
+    <button id="unlockBtn">Desbloquear</button>
+    <div class="error" id="errorMsg">Contraseña incorrecta. Intenta de nuevo.</div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL (oculto hasta desbloquear) -->
+  <div id="mainContent">
+
+    <!-- Partículas -->
+    <div id="particles"></div>
+
+    <!-- Girasoles esquinas -->
+    <div class="sunflower-corner corner1">🌻</div>
+    <div class="sunflower-corner corner2">🌻</div>
+    <div class="sunflower-corner corner3">🌻</div>
+    <div class="sunflower-corner corner4">🌻</div>
+
+    <div class="page">
+
+      <!-- HERO -->
+      <header class="hero">
+        <div class="badge">Nuestro primer mes</div>
+        <h1>Un mes contigo<br>es <em>todo</em></h1>
+        <p class="sub">Desde aquel jueves 19 de marzo, el día que te conocí</p>
+      </header>
+
+      <!-- DEDICATORIA -->
+      <section class="dedication">
+        <p>Dedicado con todo mi amor a mi amada <span class="name">Belén</span></p>
+        <p style="font-size: 0.85rem; margin-top: 6px;">Con mucho amor de <strong>Emanuel</strong></p>
+      </section>
+
+      <div class="divider"><span>◆</span></div>
+
+      <!-- CARTA CON EFECTO DE ESCRITURA -->
+      <article class="card">
+        <p>
+          <span id="typedText"></span>
+          <span id="cursor" style="display: inline-block; width: 2px; height: 1.2em; background: #c084fc; animation: blink 0.8s step-end infinite; vertical-align: text-bottom; margin-left: 2px;"></span>
+        </p>
+      </article>
+
+      <style>
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+      </style>
+
+      <!-- BOTÓN DE AUDIO -->
+      <div style="text-align: center; margin: 1rem 0 2rem;">
+        <p style="color: #d8b4fe; font-style: italic; margin-bottom: 0.8rem; font-size: 0.95rem;">
+          "Loco (Tu Forma De Ser)"
+        </p>
+        <button class="audio-btn" id="playAudioBtn">
+          <span id="audioBtnText">▶ Escuchar</span>
+        </button>
+        <audio id="audioPlayer" src="auido/WhatsApp Audio 2026-06-23 at 7.22.49 PM.mpeg" preload="auto"></audio>
+        
+      </div>
+
+      <!-- CONTADORES -->
+      <h2 style="font-family: 'Playfair Display', serif; text-align: center; color: #f3e8ff; font-size: 1.3rem; margin-bottom: 0.5rem;">
+        Nuestros días especiales
+      </h2>
+      <div class="counters-grid" id="countersGrid">
+        <div class="counter-card">
+          <span class="number" id="daysConocerte">0</span>
+          <span class="label">días desde que te conocí</span>
+          <span class="sub-label">19 de marzo</span>
+        </div>
+        <div class="counter-card">
+          <span class="number" id="daysHablar">0</span>
+          <span class="label">días desde que hablamos</span>
+          <span class="sub-label">21 de marzo</span>
+        </div>
+        <div class="counter-card">
+          <span class="number" id="daysAbrazo">0</span>
+          <span class="label">días desde nuestro primer abrazo</span>
+          <span class="sub-label">8 de mayo</span>
+        </div>
+        <div class="counter-card">
+          <span class="number" id="daysBeso">0</span>
+          <span class="label">días desde nuestro primer beso</span>
+          <span class="sub-label">15 de mayo</span>
+        </div>
+        <div class="counter-card highlight">
+          <span class="number" id="daysPareja">0</span>
+          <span class="label">días desde que somos novios</span>
+          <span class="sub-label">24 de mayo (nuestro aniversario)</span>
+        </div>
+      </div>
+
+      <div class="divider"><span>◆</span></div>
+
+      <!-- RAZONES PARA QUERERTE -->
+      <h2 class="reasons-title">Razones para quererte</h2>
+      <ul class="reasons-list">
+        <li><span class="icon">🌻</span> Por tu sonrisa que ilumina hasta mis días más grises</li>
+        <li><span class="icon">💜</span> Por tu risa, que es mi melodía favorita</li>
+        <li><span class="icon">✨</span> Por la forma en que me miras, como si yo fuera el único hombre en el mundo</li>
+        <li><span class="icon">🌸</span> Por tu forma de ser, tan auténtica y tan tuya</li>
+        <li><span class="icon">⭐</span> Por cada abrazo que me hace sentir en casa</li>
+      </ul>
+
+      <!-- PROMESA (actualizada) -->
+      <section class="promise-card">
+        <h3>Mi promesa para ti, Belén</h3>
+        <p>
+          Quiero casarme contigo, vivir juntos, en paz y resolver cada problema como el equipo que somos.
+          Tú eres mi compañera de vida, mi lindo amor, y quiero que cada día a tu lado sea tan bonito como este primer mes.
+          Eres la luz que guía mis pasos, la razón de mis sonrisas y la dueña de mi corazón.
+          Cada momento contigo es un tesoro que guardo para siempre. Te amo más de lo que las palabras pueden expresar.
+        </p>
+      </section>
+
+      <!-- SECCIÓN FOTOS (estilo unificado, igual que las tarjetas) -->
+      <section class="photo-section">
+        <h4>Nuestros recuerdos en imágenes</h4>
+        <div class="photo-grid">
+          <!-- Reemplaza con tus imágenes -->
+          <img src="fotos/WhatsApp Image 2026-06-23 at 7.4.jpeg" alt="Nosotros 1" />
+          <img src="fotos/WhatsApp Image 2026-06-23 at 7.49.07 .jpeg" alt="Nosotros 2" />
+          <img src="fotos/WhatsApp Image 2026-06-23 at 7.49.07 P.jpeg" alt="Nosotros 3" />
+          <img src="fotos/WhatsApp Image 2026-06-23 at 7.49.07 PM.jpeg" alt="Nosotros 4" />
+          <!-- Si no tienes fotos, usa el marcador de posición -->
+          <!-- <div class="photo-placeholder">(Aquí irán nuestras fotos)</div> -->
+        </div>
+      </section>
+
+      <!-- CORAZÓN -->
+      <div class="big-heart">
+        <span class="heart">💜</span>
+        <p>Te quiero más de lo que saben las palabras</p>
+      </div>
+
+      <div class="sunflower-line">🌻 ~ 🌻 ~ 🌻 ~ 🌻 ~ 🌻</div>
+
+      <!-- FIRMA -->
+      <footer class="signature">
+        Con todo mi amor, para siempre mi amor bonito<br>
+        <strong>Emanuel</strong>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    // ===== SISTEMA DE BLOQUEO =====
+    const lockScreen = document.getElementById('lockScreen');
+    const mainContent = document.getElementById('mainContent');
+    const passInput = document.getElementById('passInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Cambia esta contraseña por la que quieras (ej. "0000000")
+    const correctPass = "24052026";
+
+    function unlock() {
+      const entered = passInput.value.trim();
+      if (entered === correctPass) {
+        lockScreen.style.display = 'none';
+        mainContent.style.display = 'block';
+        initContent();
+      } else {
+        errorMsg.classList.add('show');
+        passInput.value = '';
+        passInput.focus();
+        setTimeout(() => errorMsg.classList.remove('show'), 3000);
+      }
+    }
+
+    unlockBtn.addEventListener('click', unlock);
+    passInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlock();
+    });
+
+    // ===== CONTENIDO PRINCIPAL =====
+    function initContent() {
+      // Partículas
+      (function createParticles() {
+        const container = document.getElementById('particles');
+        const symbols = ['🌻', '💜', '✨', '🌸', '⭐'];
+        for (let i = 0; i < 25; i++) {
+          const el = document.createElement('div');
+          el.className = 'flower-particle';
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          el.style.left = Math.random() * 100 + '%';
+          el.style.animationDuration = (6 + Math.random() * 12) + 's';
+          el.style.animationDelay = (Math.random() * 10) + 's';
+          el.style.fontSize = (10 + Math.random() * 16) + 'px';
+          el.style.opacity = (0.2 + Math.random() * 0.5);
+          container.appendChild(el);
+        }
+      })();
+
+      // Contadores
+      function updateCounters() {
+        const now = new Date();
+        const dates = {
+          conocerte: new Date(2026, 2, 19),
+          hablar: new Date(2026, 2, 21),
+          abrazo: new Date(2026, 4, 8),
+          beso: new Date(2026, 4, 11),
+          pareja: new Date(2026, 4, 24)
+        };
+        const diff = (d) => Math.floor((now - d) / (1000 * 60 * 60 * 24)) || 0;
+        document.getElementById('daysConocerte').textContent = diff(dates.conocerte);
+        document.getElementById('daysHablar').textContent = diff(dates.hablar);
+        document.getElementById('daysAbrazo').textContent = diff(dates.abrazo);
+        document.getElementById('daysBeso').textContent = diff(dates.beso);
+        document.getElementById('daysPareja').textContent = diff(dates.pareja);
+      }
+      updateCounters();
+      setInterval(updateCounters, 60000);
+
+      // Efecto de escritura
+      (function typeLetter() {
+        const text = `Te conocí un jueves 19 de marzo, y sin saberlo, mi vida cambiaría para siempre. Dos días después, el 21 de marzo, mi cumpleaños, llegó tu mensaje: "Soy Angela, su compañera de plataformas..." y me pediste ayuda con ese informe de mantenimiento. Desde entonces, no he dejado de quererte. Contigo, Belén, aprendí que el tiempo no importa cuando se siente tanto. Eres mi locura, mi amor.`;
+        const target = document.getElementById('typedText');
+        let index = 0;
+        const speed = 35;
+
+        function typeNext() {
+          if (index < text.length) {
+            target.textContent += text.charAt(index);
+            index++;
+            setTimeout(typeNext, speed);
+          } else {
+            document.getElementById('cursor').style.display = 'none';
+          }
+        }
+        setTimeout(typeNext, 500);
+      })();
+
+      // Botón de audio
+      const btn = document.getElementById('playAudioBtn');
+      const player = document.getElementById('audioPlayer');
+      const btnText = document.getElementById('audioBtnText');
+
+      btn.addEventListener('click', function() {
+        if (player.paused) {
+          player.play().then(() => {
+            btnText.textContent = '⏸ Pausar';
+            btn.classList.add('playing');
+          }).catch(() => {
+            alert('No se encontró el archivo de audio. Asegúrate de que esté en la carpeta "auido" con el nombre correcto.');
+          });
+        } else {
+          player.pause();
+          btnText.textContent = '▶ Escuchar';
+          btn.classList.remove('playing');
+        }
+      });
+
+      player.addEventListener('ended', function() {
+        btnText.textContent = '▶ Escuchar';
+        btn.classList.remove('playing');
+      });
+    }
+  </script>
+
+</body>
+</html>
